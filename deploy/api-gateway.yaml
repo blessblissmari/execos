@@ -1,0 +1,45 @@
+openapi: 3.0.0
+info:
+  title: ExecOS API
+  version: 0.1.0
+  description: ExecOS backend, fronted by Yandex API Gateway.
+
+x-yc-apigateway:
+  cors:
+    origin: "*"
+    methods: "GET, POST, OPTIONS"
+    allowedHeaders: "Content-Type, Authorization"
+
+# Replace REPLACE_FUNCTION_ID with the Yandex Function ID (yc serverless function get execos-api).
+# Optionally set service_account_id if you disabled unauthenticated invocation.
+paths:
+  /health:
+    get: &invoke
+      x-yc-apigateway-integration:
+        type: cloud_functions
+        function_id: REPLACE_FUNCTION_ID
+        # service_account_id: REPLACE_SERVICE_ACCOUNT_ID
+      responses:
+        '200':
+          description: ok
+  /capture:
+    post: *invoke
+    options: *invoke
+  /items:
+    get: *invoke
+    options: *invoke
+  /plan:
+    post: *invoke
+    options: *invoke
+  /decide:
+    post: *invoke
+    options: *invoke
+  /daily:
+    post: *invoke
+    options: *invoke
+  /agent/tools:
+    get: *invoke
+    options: *invoke
+  /agent/execute:
+    post: *invoke
+    options: *invoke

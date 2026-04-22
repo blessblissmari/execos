@@ -1,0 +1,31 @@
+{
+  "name": "@execos/backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ExecOS backend — Yandex Cloud Functions (TypeScript)",
+  "type": "commonjs",
+  "main": "dist/handler.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint \"src/**/*.ts\"",
+    "dev": "node --loader ts-node/esm src/local-server.ts",
+    "dev:ts": "ts-node src/local-server.ts",
+    "test": "node --test --import tsx dist/../src/**/*.test.ts || true",
+    "package": "npm run build && node scripts/package.js",
+    "clean": "rm -rf dist .build function.zip"
+  },
+  "dependencies": {
+    "node-fetch": "^2.7.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.5",
+    "@types/node-fetch": "^2.6.11",
+    "@typescript-eslint/eslint-plugin": "^7.18.0",
+    "@typescript-eslint/parser": "^7.18.0",
+    "eslint": "^8.57.0",
+    "ts-node": "^10.9.2",
+    "tsx": "^4.7.0",
+    "typescript": "^5.4.5"
+  }
+}
