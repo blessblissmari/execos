@@ -8,8 +8,7 @@ import type {
 } from './types';
 import type { Locale } from './i18n';
 
-const DEFAULT_BASE = import.meta.env.DEV ? '/api' : '';
-const BASE = (import.meta.env.VITE_API_BASE_URL ?? DEFAULT_BASE).replace(/\/+$/, '');
+const BASE = (import.meta.env.VITE_API_BASE_URL ?? '/api').replace(/\/+$/, '');
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {

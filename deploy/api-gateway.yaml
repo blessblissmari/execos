@@ -3,12 +3,9 @@ info:
   title: ExecOS API
   version: 0.2.0
 
-x-yc-apigateway:
-  cors:
-    origin: "https://execos-aej.pages.dev"
-    methods: "GET, POST, OPTIONS"
-    allowedHeaders: "Content-Type, Authorization"
-    allowCredentials: true
+# Gateway-level CORS intentionally omitted: OPTIONS requests are forwarded
+# to the function, which must return Access-Control-Allow-Credentials: true
+# for cookie-based auth to work from the browser.
 
 paths:
   /health:
