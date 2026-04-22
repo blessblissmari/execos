@@ -4,6 +4,7 @@ import type {
   PlanResponse,
   DecideResponse,
   DailyResponse,
+  User,
 } from './types';
 import type { Locale } from './i18n';
 
@@ -12,6 +13,7 @@ const BASE = (import.meta.env.VITE_API_BASE_URL ?? DEFAULT_BASE).replace(/\/+$/,
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
+    credentials: 'include',
     ...init,
     headers: {
       'Content-Type': 'application/json',
@@ -32,7 +34,15 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return (await res.json()) as T;
 }
 
+export const API_BASE = BASE;
+
 export const api = {
+  me: () => request<{ user: User }>('/auth/me'),
+
+  logout: () => request<{ ok: boolean }>('/auth/logout', { method: 'POST' }),
+
+  yandexSignInUrl: () => `${BASE}/auth/yandex/start`,
+
   capture: (content: string, kind: ItemKind, tags: string[]) =>
     request<{ item: Item }>('/capture', {
       method: 'POST',

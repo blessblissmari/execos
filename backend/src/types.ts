@@ -1,14 +1,35 @@
 export type ItemKind = 'task' | 'note' | 'idea';
 export type Locale = 'ru' | 'en';
+export type AuthProvider = 'anon' | 'yandex';
 
 export interface Item {
   id: string;
+  userId: string;
   kind: ItemKind;
   content: string;
   tags: string[];
   createdAt: string;
   completedAt?: string;
   source?: string;
+}
+
+export interface User {
+  id: string;
+  provider: AuthProvider;
+  email?: string;
+  name?: string;
+  avatarUrl?: string;
+  createdAt: string;
+}
+
+export interface AuthSession {
+  sub: string;
+  provider: AuthProvider;
+  email?: string;
+  name?: string;
+  avatar?: string;
+  iat: number;
+  exp: number;
 }
 
 export interface CaptureRequest {
@@ -88,6 +109,7 @@ export interface HttpRequest {
 export interface HttpResponse {
   statusCode: number;
   headers?: Record<string, string>;
+  multiValueHeaders?: Record<string, string[]>;
   body: string;
   isBase64Encoded?: boolean;
 }

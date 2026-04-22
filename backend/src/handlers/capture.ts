@@ -1,4 +1,4 @@
-import type { CaptureRequest, Item, ItemKind, HttpResponse } from '../types';
+import type { AuthSession, CaptureRequest, HttpRequest, HttpResponse, Item, ItemKind } from '../types';
 import { getStore, generateId } from '../store';
 import { json } from '../http';
 
@@ -8,18 +8,19 @@ function normalizeKind(k: unknown): ItemKind {
   return 'task';
 }
 
-export async function handleCapture(body: unknown): Promise<HttpResponse> {
-  const req = (body ?? {}) as CaptureRequest;
-  if (!req.content || typeof req.content !== 'string' || !req.content.trim()) {
+export async function handleCapture(req: HttpRequest, session: AuthSession): Promise<HttpResponse> {
+  const body = (req.body ?? {}) as CaptureRequest;
+  if (!body.content || typeof body.content !== 'string' || !body.content.trim()) {
     return json(400, { error: 'content is required' });
   }
   const item: Item = {
     id: generateId(),
-    kind: normalizeKind(req.kind),
-    content: req.content.trim(),
-    tags: Array.isArray(req.tags) ? req.tags.filter((t) => typeof t === 'string') : [],
+    userId: session.sub,
+    kind: normalizeKind(body.kind),
+    content: body.content.trim(),
+    tags: Array.isArray(body.tags) ? body.tags.filter((t) => typeof t === 'string') : [],
     createdAt: new Date().toISOString(),
-    source: typeof req.source === 'string' ? req.source : 'web',
+    source: typeof body.source === 'string' ? body.source : 'web',
   };
   const saved = await getStore().add(item);
   return json(200, { item: saved });
