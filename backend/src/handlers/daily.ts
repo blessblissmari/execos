@@ -1,18 +1,31 @@
-import type { DailyRequest, DailyResponse, DailyBlock, HttpResponse } from '../types';
+import type {
+  AuthSession,
+  DailyRequest,
+  DailyResponse,
+  DailyBlock,
+  HttpRequest,
+  HttpResponse,
+} from '../types';
 import { getStore } from '../store';
 import { json } from '../http';
 import { YandexGPTProvider } from '../providers/yandexgpt';
 import { prompts } from '../prompts';
 
-export async function handleDaily(body: unknown): Promise<HttpResponse> {
-  const req = (body ?? {}) as DailyRequest;
-  const date = typeof req.date === 'string' && req.date ? req.date : new Date().toISOString().slice(0, 10);
-  const items = await getStore().list();
+export async function handleDaily(req: HttpRequest, session: AuthSession): Promise<HttpResponse> {
+  const body = (req.body ?? {}) as DailyRequest;
+  const date =
+    typeof body.date === 'string' && body.date
+      ? body.date
+      : new Date().toISOString().slice(0, 10);
+  const items = await getStore().list(session.sub);
 
   if (items.length === 0) {
     const empty: DailyResponse = {
       date,
-      summary: 'Nothing captured yet — start by adding today\'s intentions in the Inbox.',
+      summary:
+        body.locale === 'ru'
+          ? 'Пока ничего не записано — начни с добавления задач на сегодня во Входящие.'
+          : "Nothing captured yet — start by adding today's intentions in the Inbox.",
       schedule: [],
       topPriorities: [],
       generatedAt: new Date().toISOString(),
@@ -21,7 +34,7 @@ export async function handleDaily(body: unknown): Promise<HttpResponse> {
   }
 
   const provider = new YandexGPTProvider();
-  const { system, user } = prompts.daily(items, date, req.focus);
+  const { system, user } = prompts.daily(items, date, body.focus, body.locale);
   const parsed = await provider.completeJSON<{
     summary: string;
     topPriorities: string[];

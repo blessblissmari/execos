@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import type { DailyResponse } from '../types';
 import { api } from '../api';
+import { useI18n } from '../i18n';
 
 export function DailyPlan() {
+  const { t, locale } = useI18n();
   const [focus, setFocus] = useState('');
   const [plan, setPlan] = useState<DailyResponse | null>(null);
   const [loading, setLoading] = useState(false);
@@ -12,7 +14,7 @@ export function DailyPlan() {
     setLoading(true);
     setError(null);
     try {
-      const p = await api.daily(focus.trim() || undefined);
+      const p = await api.daily(focus.trim() || undefined, undefined, locale);
       setPlan(p);
     } catch (e) {
       setError((e as Error).message);
@@ -25,8 +27,8 @@ export function DailyPlan() {
     <>
       <header className="page-header">
         <div>
-          <h1 className="page-title">Daily Plan</h1>
-          <div className="page-sub">Synthesize everything into a single, realistic execution plan.</div>
+          <h1 className="page-title">{t('daily.title')}</h1>
+          <div className="page-sub">{t('daily.subtitle')}</div>
         </div>
       </header>
 
@@ -34,12 +36,12 @@ export function DailyPlan() {
         <div className="field-row">
           <input
             className="input"
-            placeholder="Focus for today (optional) — e.g. 'ship v1 of Inbox'"
+            placeholder={t('daily.focus.placeholder')}
             value={focus}
             onChange={(e) => setFocus(e.target.value)}
           />
           <button className="btn btn-primary" onClick={generate} disabled={loading}>
-            {loading ? 'Planning…' : 'Generate day'}
+            {loading ? t('daily.generating') : t('daily.generate')}
           </button>
         </div>
         {error && (
@@ -56,7 +58,7 @@ export function DailyPlan() {
             <div style={{ fontSize: 15, lineHeight: 1.55 }}>{plan.summary}</div>
             {plan.topPriorities.length > 0 && (
               <>
-                <div className="ai-section-title">Top priorities</div>
+                <div className="ai-section-title">{t('daily.section.priorities')}</div>
                 <ul className="bullet-list">
                   {plan.topPriorities.map((p, i) => (
                     <li key={i}>{p}</li>
@@ -67,9 +69,9 @@ export function DailyPlan() {
           </section>
 
           <section className="card">
-            <h2 className="card-title">Schedule</h2>
+            <h2 className="card-title">{t('daily.section.schedule')}</h2>
             {plan.schedule.length === 0 ? (
-              <div className="empty">No schedule returned.</div>
+              <div className="empty">{t('daily.empty.schedule')}</div>
             ) : (
               <ul className="schedule-list">
                 {plan.schedule.map((b, i) => (

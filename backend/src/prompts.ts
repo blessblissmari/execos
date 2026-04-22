@@ -1,13 +1,30 @@
-import type { Item } from './types';
+import type { Item, Locale } from './types';
 
 /**
  * Centralized prompt registry for ExecOS.
  * All prompts sent to YandexGPT live here so they can be audited and iterated on.
  */
 
-export const SYSTEM_PERSONA = `You are ExecOS, a calm, high-signal executive assistant.
+const SYSTEM_EN = `You are ExecOS, a calm, high-signal executive assistant.
 You help humans capture intent, think clearly, and execute. You are concise,
 structured, and never flattering. You always return valid JSON when asked.`;
+
+const SYSTEM_RU = `Ты — ExecOS, спокойный и точный исполнительный ассистент.
+Помогаешь человеку фиксировать намерения, ясно мыслить и исполнять.
+Всегда лаконичен, структурирован, без лести. Всегда возвращаешь валидный JSON,
+когда об этом просят. Текстовые поля JSON заполняй на русском языке.`;
+
+export const SYSTEM_PERSONA = SYSTEM_EN;
+
+function systemFor(locale?: Locale): string {
+  return locale === 'ru' ? SYSTEM_RU : SYSTEM_EN;
+}
+
+function languageHint(locale?: Locale): string {
+  return locale === 'ru'
+    ? '\nЯЗЫК ОТВЕТА: русский. Все строковые значения JSON — на русском.'
+    : '';
+}
 
 function renderItems(items: Item[], limit = 40): string {
   const recent = items.slice(0, limit);
@@ -23,8 +40,8 @@ function renderItems(items: Item[], limit = 40): string {
 }
 
 export const prompts = {
-  plan: (items: Item[], horizon: 'today' | 'week', focus?: string) => ({
-    system: SYSTEM_PERSONA,
+  plan: (items: Item[], horizon: 'today' | 'week', focus?: string, locale?: Locale) => ({
+    system: systemFor(locale),
     user: `Given the user's captured items below, generate the most leveraged next actions for ${horizon}${
       focus ? ` with a focus on "${focus}"` : ''
     }.
@@ -49,11 +66,11 @@ Return STRICT JSON with this shape:
 Rules:
 - Max 5 actions. Ruthlessly prioritize.
 - Use ONLY ids that appear in ITEMS for relatedItemIds.
-- Output JSON only, no markdown fences.`,
+- Output JSON only, no markdown fences.${languageHint(locale)}`,
   }),
 
-  decide: (decision: string, context?: string, options?: string[]) => ({
-    system: SYSTEM_PERSONA,
+  decide: (decision: string, context?: string, options?: string[], locale?: Locale) => ({
+    system: systemFor(locale),
     user: `Analyze this decision:
 
 DECISION: ${decision}
@@ -72,11 +89,11 @@ Return STRICT JSON:
 Rules:
 - 3-5 items per list. Be specific, not generic.
 - Surface non-obvious second-order risks.
-- Output JSON only, no markdown fences.`,
+- Output JSON only, no markdown fences.${languageHint(locale)}`,
   }),
 
-  daily: (items: Item[], date: string, focus?: string) => ({
-    system: SYSTEM_PERSONA,
+  daily: (items: Item[], date: string, focus?: string, locale?: Locale) => ({
+    system: systemFor(locale),
     user: `Build a realistic daily execution plan for ${date}${
       focus ? ` with focus "${focus}"` : ''
     } based on these items:
@@ -95,6 +112,6 @@ Return STRICT JSON:
 Rules:
 - 4-7 schedule blocks between 08:00 and 19:00.
 - 3 top priorities max.
-- Output JSON only, no markdown fences.`,
+- Output JSON only, no markdown fences.${languageHint(locale)}`,
   }),
 };

@@ -1,45 +1,172 @@
 openapi: 3.0.0
 info:
   title: ExecOS API
-  version: 0.1.0
-  description: ExecOS backend, fronted by Yandex API Gateway.
+  version: 0.2.0
 
 x-yc-apigateway:
   cors:
-    origin: "*"
+    origin: "https://execos-aej.pages.dev"
     methods: "GET, POST, OPTIONS"
     allowedHeaders: "Content-Type, Authorization"
+    allowCredentials: true
 
-# Replace REPLACE_FUNCTION_ID with the Yandex Function ID (yc serverless function get execos-api).
-# Optionally set service_account_id if you disabled unauthenticated invocation.
 paths:
   /health:
-    get: &invoke
+    get:
       x-yc-apigateway-integration:
         type: cloud_functions
         function_id: REPLACE_FUNCTION_ID
-        # service_account_id: REPLACE_SERVICE_ACCOUNT_ID
       responses:
         '200':
           description: ok
   /capture:
-    post: *invoke
-    options: *invoke
+    post:
+      x-yc-apigateway-integration:
+        type: cloud_functions
+        function_id: REPLACE_FUNCTION_ID
+      responses:
+        '200':
+          description: ok
+    options:
+      x-yc-apigateway-integration:
+        type: cloud_functions
+        function_id: REPLACE_FUNCTION_ID
+      responses:
+        '200':
+          description: ok
   /items:
-    get: *invoke
-    options: *invoke
+    get:
+      x-yc-apigateway-integration:
+        type: cloud_functions
+        function_id: REPLACE_FUNCTION_ID
+      responses:
+        '200':
+          description: ok
+    options:
+      x-yc-apigateway-integration:
+        type: cloud_functions
+        function_id: REPLACE_FUNCTION_ID
+      responses:
+        '200':
+          description: ok
   /plan:
-    post: *invoke
-    options: *invoke
+    post:
+      x-yc-apigateway-integration:
+        type: cloud_functions
+        function_id: REPLACE_FUNCTION_ID
+      responses:
+        '200':
+          description: ok
+    options:
+      x-yc-apigateway-integration:
+        type: cloud_functions
+        function_id: REPLACE_FUNCTION_ID
+      responses:
+        '200':
+          description: ok
   /decide:
-    post: *invoke
-    options: *invoke
+    post:
+      x-yc-apigateway-integration:
+        type: cloud_functions
+        function_id: REPLACE_FUNCTION_ID
+      responses:
+        '200':
+          description: ok
+    options:
+      x-yc-apigateway-integration:
+        type: cloud_functions
+        function_id: REPLACE_FUNCTION_ID
+      responses:
+        '200':
+          description: ok
   /daily:
-    post: *invoke
-    options: *invoke
+    post:
+      x-yc-apigateway-integration:
+        type: cloud_functions
+        function_id: REPLACE_FUNCTION_ID
+      responses:
+        '200':
+          description: ok
+    options:
+      x-yc-apigateway-integration:
+        type: cloud_functions
+        function_id: REPLACE_FUNCTION_ID
+      responses:
+        '200':
+          description: ok
   /agent/tools:
-    get: *invoke
-    options: *invoke
+    get:
+      x-yc-apigateway-integration:
+        type: cloud_functions
+        function_id: REPLACE_FUNCTION_ID
+      responses:
+        '200':
+          description: ok
+    options:
+      x-yc-apigateway-integration:
+        type: cloud_functions
+        function_id: REPLACE_FUNCTION_ID
+      responses:
+        '200':
+          description: ok
   /agent/execute:
-    post: *invoke
-    options: *invoke
+    post:
+      x-yc-apigateway-integration:
+        type: cloud_functions
+        function_id: REPLACE_FUNCTION_ID
+      responses:
+        '200':
+          description: ok
+    options:
+      x-yc-apigateway-integration:
+        type: cloud_functions
+        function_id: REPLACE_FUNCTION_ID
+      responses:
+        '200':
+          description: ok
+  /auth/me:
+    get:
+      x-yc-apigateway-integration:
+        type: cloud_functions
+        function_id: REPLACE_FUNCTION_ID
+      responses:
+        '200':
+          description: ok
+    options:
+      x-yc-apigateway-integration:
+        type: cloud_functions
+        function_id: REPLACE_FUNCTION_ID
+      responses:
+        '200':
+          description: ok
+  /auth/logout:
+    post:
+      x-yc-apigateway-integration:
+        type: cloud_functions
+        function_id: REPLACE_FUNCTION_ID
+      responses:
+        '200':
+          description: ok
+    options:
+      x-yc-apigateway-integration:
+        type: cloud_functions
+        function_id: REPLACE_FUNCTION_ID
+      responses:
+        '200':
+          description: ok
+  /auth/yandex/start:
+    get:
+      x-yc-apigateway-integration:
+        type: cloud_functions
+        function_id: REPLACE_FUNCTION_ID
+      responses:
+        '302':
+          description: redirect
+  /auth/yandex/callback:
+    get:
+      x-yc-apigateway-integration:
+        type: cloud_functions
+        function_id: REPLACE_FUNCTION_ID
+      responses:
+        '302':
+          description: redirect

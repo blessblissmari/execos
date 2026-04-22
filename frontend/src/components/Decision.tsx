@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import type { DecideResponse } from '../types';
 import { api } from '../api';
+import { useI18n } from '../i18n';
 
 export function Decision() {
+  const { t, locale } = useI18n();
   const [decision, setDecision] = useState('');
   const [context, setContext] = useState('');
   const [options, setOptions] = useState('');
@@ -21,7 +23,12 @@ export function Decision() {
         .split('\n')
         .map((s) => s.trim())
         .filter(Boolean);
-      const out = await api.decide(decision.trim(), context.trim() || undefined, opts.length ? opts : undefined);
+      const out = await api.decide(
+        decision.trim(),
+        context.trim() || undefined,
+        opts.length ? opts : undefined,
+        locale,
+      );
       setResult(out);
     } catch (e) {
       setError((e as Error).message);
@@ -34,43 +41,43 @@ export function Decision() {
     <>
       <header className="page-header">
         <div>
-          <h1 className="page-title">Decide</h1>
-          <div className="page-sub">Describe the decision — get pros, cons, risks, and a recommendation.</div>
+          <h1 className="page-title">{t('decision.title')}</h1>
+          <div className="page-sub">{t('decision.subtitle')}</div>
         </div>
       </header>
 
       <section className="card">
         <form onSubmit={submit} className="stack">
           <div>
-            <label className="card-title">Decision</label>
+            <label className="card-title">{t('decision.label.decision')}</label>
             <textarea
               className="textarea"
-              placeholder="e.g. Should I raise a seed round now or bootstrap for 6 more months?"
+              placeholder={t('decision.placeholder.decision')}
               value={decision}
               onChange={(e) => setDecision(e.target.value)}
             />
           </div>
           <div>
-            <label className="card-title">Context (optional)</label>
+            <label className="card-title">{t('decision.label.context')}</label>
             <textarea
               className="textarea"
-              placeholder="Relevant background, constraints, stakes…"
+              placeholder={t('decision.placeholder.context')}
               value={context}
               onChange={(e) => setContext(e.target.value)}
             />
           </div>
           <div>
-            <label className="card-title">Options (optional, one per line)</label>
+            <label className="card-title">{t('decision.label.options')}</label>
             <textarea
               className="textarea"
-              placeholder={'Raise now\nBootstrap 6 more months\nRaise a smaller angel round'}
+              placeholder={t('decision.placeholder.options')}
               value={options}
               onChange={(e) => setOptions(e.target.value)}
             />
           </div>
           <div>
             <button type="submit" className="btn btn-primary" disabled={loading || !decision.trim()}>
-              {loading ? 'Analyzing…' : 'Analyze with YandexGPT'}
+              {loading ? t('decision.analyzing') : t('decision.analyze')}
             </button>
           </div>
           {error && <div className="error-banner">{error}</div>}
@@ -79,15 +86,17 @@ export function Decision() {
 
       {result && (
         <section className="card">
-          <h2 className="card-title">Result</h2>
+          <h2 className="card-title">{t('decision.result')}</h2>
           <div className="row-between">
             <div style={{ fontSize: 15, fontWeight: 600 }}>{result.decision}</div>
-            <span className={`badge-conf ${result.confidence}`}>{result.confidence} confidence</span>
+            <span className={`badge-conf ${result.confidence}`}>
+              {t(`confidence.${result.confidence}`)} {t('decision.confidence')}
+            </span>
           </div>
 
           <div className="grid-2" style={{ marginTop: 16 }}>
             <div>
-              <div className="ai-section-title">Pros</div>
+              <div className="ai-section-title">{t('decision.section.pros')}</div>
               <ul className="bullet-list">
                 {result.pros.map((p, i) => (
                   <li key={i}>{p}</li>
@@ -95,7 +104,7 @@ export function Decision() {
               </ul>
             </div>
             <div>
-              <div className="ai-section-title">Cons</div>
+              <div className="ai-section-title">{t('decision.section.cons')}</div>
               <ul className="bullet-list">
                 {result.cons.map((p, i) => (
                   <li key={i}>{p}</li>
@@ -104,7 +113,7 @@ export function Decision() {
             </div>
           </div>
 
-          <div className="ai-section-title">Risks</div>
+          <div className="ai-section-title">{t('decision.section.risks')}</div>
           <ul className="bullet-list">
             {result.risks.map((p, i) => (
               <li key={i}>{p}</li>
@@ -112,7 +121,7 @@ export function Decision() {
           </ul>
 
           <div className="divider" />
-          <div className="ai-section-title">Recommended action</div>
+          <div className="ai-section-title">{t('decision.section.recommended')}</div>
           <div style={{ fontSize: 15, lineHeight: 1.55 }}>{result.recommendation}</div>
         </section>
       )}

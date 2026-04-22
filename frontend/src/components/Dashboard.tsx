@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Item, PlanResponse } from '../types';
 import { api } from '../api';
+import { useI18n } from '../i18n';
 import { QuickCapture } from './QuickCapture';
 import { ItemList } from './ItemList';
 import { NextActions } from './NextActions';
 
 export function Dashboard() {
+  const { t, locale } = useI18n();
   const [items, setItems] = useState<Item[]>([]);
   const [plan, setPlan] = useState<PlanResponse | null>(null);
   const [loadingItems, setLoadingItems] = useState(true);
@@ -32,7 +34,7 @@ export function Dashboard() {
     setGenerating(true);
     setError(null);
     try {
-      const p = await api.plan('today');
+      const p = await api.plan('today', undefined, locale);
       setPlan(p);
     } catch (e) {
       setError((e as Error).message);
@@ -41,7 +43,7 @@ export function Dashboard() {
     }
   }
 
-  const today = new Date().toLocaleDateString(undefined, {
+  const today = new Date().toLocaleDateString(locale === 'ru' ? 'ru-RU' : undefined, {
     weekday: 'long',
     month: 'long',
     day: 'numeric',
@@ -51,7 +53,7 @@ export function Dashboard() {
     <>
       <header className="page-header">
         <div>
-          <h1 className="page-title">Today</h1>
+          <h1 className="page-title">{t('dashboard.title')}</h1>
           <div className="page-sub">{today}</div>
         </div>
         <button
@@ -59,40 +61,36 @@ export function Dashboard() {
           onClick={generatePlan}
           disabled={generating || items.length === 0}
         >
-          {generating ? 'Thinking…' : 'Generate AI plan'}
+          {generating ? t('dashboard.generating') : t('dashboard.generate')}
         </button>
       </header>
 
       <div className="grid-2">
         <div className="stack">
           <section className="card">
-            <h2 className="card-title">Capture</h2>
+            <h2 className="card-title">{t('dashboard.section.capture')}</h2>
             <QuickCapture onCaptured={loadItems} />
           </section>
 
           <section className="card">
-            <h2 className="card-title">Recent</h2>
+            <h2 className="card-title">{t('dashboard.section.recent')}</h2>
             {loadingItems ? (
               <div className="empty">
                 <span className="skeleton" />
               </div>
             ) : (
-              <ItemList items={items.slice(0, 6)} emptyHint="Capture something to get started." />
+              <ItemList items={items.slice(0, 6)} emptyHint={t('dashboard.empty.capture')} />
             )}
           </section>
         </div>
 
         <section className="card">
-          <h2 className="card-title">AI Suggestions</h2>
+          <h2 className="card-title">{t('dashboard.section.suggestions')}</h2>
           {error && <div className="error-banner">{error}</div>}
           {!plan && !generating && (
-            <div className="empty">
-              Click <b>Generate AI plan</b> to get your next actions based on everything you\'ve captured.
-            </div>
+            <div className="empty">{t('dashboard.empty.noplan')}</div>
           )}
-          {generating && (
-            <div className="empty">Reasoning over your items with YandexGPT-pro…</div>
-          )}
+          {generating && <div className="empty">{t('dashboard.thinking')}</div>}
           {plan && <NextActions plan={plan} />}
         </section>
       </div>

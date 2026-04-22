@@ -1,19 +1,21 @@
 import { useState } from 'react';
 import type { ItemKind } from '../types';
 import { api } from '../api';
+import { useI18n } from '../i18n';
 
 interface Props {
   onCaptured?: () => void;
   compact?: boolean;
 }
 
-const KINDS: { id: ItemKind; label: string }[] = [
-  { id: 'task', label: 'Task' },
-  { id: 'note', label: 'Note' },
-  { id: 'idea', label: 'Idea' },
+const KINDS: { id: ItemKind; labelKey: string }[] = [
+  { id: 'task', labelKey: 'capture.kind.task' },
+  { id: 'note', labelKey: 'capture.kind.note' },
+  { id: 'idea', labelKey: 'capture.kind.idea' },
 ];
 
 export function QuickCapture({ onCaptured, compact }: Props) {
+  const { t } = useI18n();
   const [content, setContent] = useState('');
   const [kind, setKind] = useState<ItemKind>('task');
   const [tagInput, setTagInput] = useState('');
@@ -46,7 +48,7 @@ export function QuickCapture({ onCaptured, compact }: Props) {
     <form onSubmit={submit} className="stack">
       <textarea
         className="textarea"
-        placeholder={compact ? 'Capture anything — task, note, idea…' : 'What\'s on your mind?'}
+        placeholder={compact ? t('capture.placeholder') : t('capture.placeholder.long')}
         value={content}
         onChange={(e) => setContent(e.target.value)}
         onKeyDown={(e) => {
@@ -64,18 +66,18 @@ export function QuickCapture({ onCaptured, compact }: Props) {
         >
           {KINDS.map((k) => (
             <option key={k.id} value={k.id}>
-              {k.label}
+              {t(k.labelKey)}
             </option>
           ))}
         </select>
         <input
           className="input"
-          placeholder="tags (comma-separated)"
+          placeholder={t('capture.tags.placeholder')}
           value={tagInput}
           onChange={(e) => setTagInput(e.target.value)}
         />
         <button type="submit" className="btn btn-primary" disabled={saving || !content.trim()}>
-          {saving ? 'Saving…' : 'Capture'}
+          {saving ? t('capture.saving') : t('capture.button')}
           <span className="kbd">⌘↵</span>
         </button>
       </div>

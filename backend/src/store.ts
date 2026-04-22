@@ -1,23 +1,25 @@
 import type { Item } from './types';
 
 /**
- * Simple in-memory item store.
+ * Per-user in-memory item store.
  *
  * Yandex Cloud Functions reuse the Node process between invocations on a
- * warm container, so this acts as a best-effort cache. For durable storage,
- * back this with Yandex Object Storage (S3) or YDB — see `S3Store` below.
+ * warm container, so this acts as a best-effort cache. Cold starts lose data.
+ * For durable storage, back this with Yandex Object Storage (S3) or YDB.
  */
 export interface ItemStore {
-  list(): Promise<Item[]>;
+  list(userId: string): Promise<Item[]>;
   add(item: Item): Promise<Item>;
-  remove(id: string): Promise<boolean>;
+  remove(userId: string, id: string): Promise<boolean>;
 }
 
 export class MemoryStore implements ItemStore {
   private items: Item[] = [];
 
-  async list(): Promise<Item[]> {
-    return [...this.items].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+  async list(userId: string): Promise<Item[]> {
+    return this.items
+      .filter((i) => i.userId === userId)
+      .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
   }
 
   async add(item: Item): Promise<Item> {
@@ -25,9 +27,9 @@ export class MemoryStore implements ItemStore {
     return item;
   }
 
-  async remove(id: string): Promise<boolean> {
+  async remove(userId: string, id: string): Promise<boolean> {
     const before = this.items.length;
-    this.items = this.items.filter((i) => i.id !== id);
+    this.items = this.items.filter((i) => !(i.id === id && i.userId === userId));
     return this.items.length < before;
   }
 }

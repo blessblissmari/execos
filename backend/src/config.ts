@@ -14,6 +14,17 @@ export interface Config {
     secretKey?: string;
     endpoint: string;
   };
+  session: {
+    secret: string;
+  };
+  oauth: {
+    yandex: {
+      clientId?: string;
+      clientSecret?: string;
+      redirectUri?: string;
+    };
+  };
+  appUrl: string;
 }
 
 export function loadConfig(): Config {
@@ -33,6 +44,17 @@ export function loadConfig(): Config {
       secretKey: process.env.YC_S3_SECRET_KEY || undefined,
       endpoint: process.env.YC_S3_ENDPOINT ?? 'https://storage.yandexcloud.net',
     },
+    session: {
+      secret: process.env.SESSION_SECRET ?? 'dev-insecure-execos-session-secret-change-me',
+    },
+    oauth: {
+      yandex: {
+        clientId: process.env.YANDEX_OAUTH_CLIENT_ID || undefined,
+        clientSecret: process.env.YANDEX_OAUTH_CLIENT_SECRET || undefined,
+        redirectUri: process.env.YANDEX_OAUTH_REDIRECT_URI || undefined,
+      },
+    },
+    appUrl: process.env.APP_URL ?? 'https://execos-aej.pages.dev',
   };
 }
 
