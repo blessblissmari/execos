@@ -51,7 +51,12 @@ export class YandexGPTProvider {
   }
 
   async complete(opts: CompletionOptions): Promise<string> {
-    const url = `${this.config.yandex.baseUrl}/foundationModels/v1/completion`;
+    // Normalize base URL — some envs set it with a trailing /v1 or /foundationModels/v1.
+    const base = this.config.yandex.baseUrl
+      .replace(/\/+$/, '')
+      .replace(/\/foundationModels(\/v\d+)?$/, '')
+      .replace(/\/v\d+$/, '');
+    const url = `${base}/foundationModels/v1/completion`;
     const body = {
       modelUri: this.modelUri(opts.model ?? 'lite'),
       completionOptions: {
