@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    name: Lint, typecheck, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - name: Install
+        run: npm ci || npm install
+      - name: Typecheck backend
+        run: npm run typecheck --workspace=backend
+      - name: Typecheck frontend
+        run: npm run typecheck --workspace=frontend
+      - name: Lint backend
+        run: npm run lint --workspace=backend
+        continue-on-error: true
+      - name: Lint frontend
+        run: npm run lint --workspace=frontend
+        continue-on-error: true
+      - name: Build backend
+        run: npm run build --workspace=backend
+      - name: Build frontend
+        run: npm run build --workspace=frontend
+      - name: Upload frontend dist
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+          if-no-files-found: error
+
+  deploy-frontend:
+    name: Deploy frontend to Cloudflare Pages
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - name: Install
+        run: npm ci || npm install
+      - name: Build frontend
+        env:
+          VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
+        run: npm run build --workspace=frontend
+      - name: Publish to Cloudflare Pages
+        if: env.CF_API_TOKEN != ''
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        uses: cloudflare/pages-action@v1
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          projectName: execos
+          directory: frontend/dist
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+
+  deploy-backend:
+    name: Deploy backend to Yandex Cloud Functions
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - name: Install
+        run: npm ci || npm install
+      - name: Package backend
+        run: npm run package --workspace=backend
+      - name: Install yc CLI
+        if: env.YC_SA_JSON_CREDENTIALS != ''
+        env:
+          YC_SA_JSON_CREDENTIALS: ${{ secrets.YC_SA_JSON_CREDENTIALS }}
+        run: |
+          curl -sSL https://storage.yandexcloud.net/yandexcloud-yc/install.sh | bash -s -- -i /opt/yc -n
+          echo "/opt/yc/bin" >> $GITHUB_PATH
+      - name: Deploy function
+        if: env.YC_SA_JSON_CREDENTIALS != ''
+        env:
+          YC_SA_JSON_CREDENTIALS: ${{ secrets.YC_SA_JSON_CREDENTIALS }}
+          YC_FUNCTION_ID: ${{ secrets.YC_FUNCTION_ID }}
+          YANDEX_API_KEY: ${{ secrets.YANDEX_API_KEY }}
+          YANDEX_FOLDER_ID: ${{ secrets.YANDEX_FOLDER_ID }}
+        run: |
+          echo "$YC_SA_JSON_CREDENTIALS" > /tmp/sa.json
+          yc config set service-account-key /tmp/sa.json
+          yc serverless function version create \
+            --function-id "$YC_FUNCTION_ID" \
+            --runtime nodejs18 \
+            --entrypoint dist/handler.handler \
+            --memory 256m \
+            --execution-timeout 30s \
+            --source-path backend/function.zip \
+            --environment "YANDEX_API_KEY=$YANDEX_API_KEY,YANDEX_FOLDER_ID=$YANDEX_FOLDER_ID"

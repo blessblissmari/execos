@@ -1,0 +1,23 @@
+{
+  "name": "execos",
+  "private": true,
+  "version": "0.1.0",
+  "description": "ExecOS — AI Operating System for Humans",
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=frontend",
+    "dev:backend": "npm run dev --workspace=backend",
+    "build": "npm run build --workspace=backend && npm run build --workspace=frontend",
+    "build:frontend": "npm run build --workspace=frontend",
+    "build:backend": "npm run build --workspace=backend",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "package:backend": "npm run package --workspace=backend"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
