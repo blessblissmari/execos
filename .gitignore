@@ -15,5 +15,7 @@ coverage/
 .vscode/
 .idea/
 *.tsbuildinfo
+frontend/vite.config.js
+frontend/vite.config.d.ts
 backend/.build/
 backend/function.zip
