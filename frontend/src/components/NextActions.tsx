@@ -1,8 +1,10 @@
 import type { PlanResponse } from '../types';
+import { useI18n } from '../i18n';
 
 export function NextActions({ plan }: { plan: PlanResponse }) {
+  const { t } = useI18n();
   if (plan.nextActions.length === 0) {
-    return <div className="empty">{plan.reasoning ?? 'No actions yet.'}</div>;
+    return <div className="empty">{plan.reasoning ?? ''}</div>;
   }
   return (
     <div className="stack">
@@ -12,7 +14,7 @@ export function NextActions({ plan }: { plan: PlanResponse }) {
           <div key={idx} className="action-card">
             <div className="row-between">
               <div className="action-title">{a.title}</div>
-              <span className={`pill pill-${a.priority}`}>{a.priority}</span>
+              <span className={`pill pill-${a.priority}`}>{t(`priority.${a.priority}`)}</span>
             </div>
             <div className="action-why">{a.why}</div>
             <div className="action-meta">

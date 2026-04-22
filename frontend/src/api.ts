@@ -4,13 +4,16 @@ import type {
   PlanResponse,
   DecideResponse,
   DailyResponse,
+  User,
 } from './types';
+import type { Locale } from './i18n';
 
 const DEFAULT_BASE = import.meta.env.DEV ? '/api' : '';
 const BASE = (import.meta.env.VITE_API_BASE_URL ?? DEFAULT_BASE).replace(/\/+$/, '');
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
+    credentials: 'include',
     ...init,
     headers: {
       'Content-Type': 'application/json',
@@ -31,7 +34,15 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return (await res.json()) as T;
 }
 
+export const API_BASE = BASE;
+
 export const api = {
+  me: () => request<{ user: User }>('/auth/me'),
+
+  logout: () => request<{ ok: boolean }>('/auth/logout', { method: 'POST' }),
+
+  yandexSignInUrl: () => `${BASE}/auth/yandex/start`,
+
   capture: (content: string, kind: ItemKind, tags: string[]) =>
     request<{ item: Item }>('/capture', {
       method: 'POST',
@@ -47,21 +58,21 @@ export const api = {
     return request<{ items: Item[]; total: number }>(`/items${suffix}`);
   },
 
-  plan: (horizon: 'today' | 'week' = 'today', focus?: string) =>
+  plan: (horizon: 'today' | 'week' = 'today', focus?: string, locale?: Locale) =>
     request<PlanResponse>('/plan', {
       method: 'POST',
-      body: JSON.stringify({ horizon, focus }),
+      body: JSON.stringify({ horizon, focus, locale }),
     }),
 
-  decide: (decision: string, context?: string, options?: string[]) =>
+  decide: (decision: string, context?: string, options?: string[], locale?: Locale) =>
     request<DecideResponse>('/decide', {
       method: 'POST',
-      body: JSON.stringify({ decision, context, options }),
+      body: JSON.stringify({ decision, context, options, locale }),
     }),
 
-  daily: (focus?: string, date?: string) =>
+  daily: (focus?: string, date?: string, locale?: Locale) =>
     request<DailyResponse>('/daily', {
       method: 'POST',
-      body: JSON.stringify({ focus, date }),
+      body: JSON.stringify({ focus, date, locale }),
     }),
 };
