@@ -167,6 +167,39 @@ button {
   line-height: 1.5;
 }
 
+.lang-toggle {
+  display: inline-flex;
+  gap: 4px;
+  margin: 10px 8px 2px;
+  padding: 3px;
+  background: var(--bg-muted);
+  border-radius: 999px;
+  align-self: flex-start;
+}
+
+.lang-pill {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 5px 12px;
+  font: 600 11px/1 var(--font-ui);
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.lang-pill:hover {
+  color: var(--text);
+}
+
+.lang-pill.active {
+  background: var(--bg-elev);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+
 /* Main pane */
 .main {
   padding: 40px 56px 80px;

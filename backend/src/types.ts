@@ -1,4 +1,5 @@
 export type ItemKind = 'task' | 'note' | 'idea';
+export type Locale = 'ru' | 'en';
 
 export interface Item {
   id: string;
@@ -21,6 +22,7 @@ export interface PlanRequest {
   horizon?: 'today' | 'week';
   focus?: string;
   limit?: number;
+  locale?: Locale;
 }
 
 export interface PlanResponse {
@@ -42,6 +44,7 @@ export interface DecideRequest {
   decision: string;
   context?: string;
   options?: string[];
+  locale?: Locale;
 }
 
 export interface DecideResponse {
@@ -57,6 +60,7 @@ export interface DecideResponse {
 export interface DailyRequest {
   date?: string;
   focus?: string;
+  locale?: Locale;
 }
 
 export interface DailyResponse {

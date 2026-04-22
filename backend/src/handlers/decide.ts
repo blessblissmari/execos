@@ -10,7 +10,7 @@ export async function handleDecide(body: unknown): Promise<HttpResponse> {
   }
 
   const provider = new YandexGPTProvider();
-  const { system, user } = prompts.decide(req.decision, req.context, req.options);
+  const { system, user } = prompts.decide(req.decision, req.context, req.options, req.locale);
   const parsed = await provider.completeJSON<{
     pros: string[];
     cons: string[];

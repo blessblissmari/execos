@@ -12,7 +12,10 @@ export async function handleDaily(body: unknown): Promise<HttpResponse> {
   if (items.length === 0) {
     const empty: DailyResponse = {
       date,
-      summary: 'Nothing captured yet — start by adding today\'s intentions in the Inbox.',
+      summary:
+        req.locale === 'ru'
+          ? 'Пока ничего не записано — начни с добавления задач на сегодня во Входящие.'
+          : "Nothing captured yet — start by adding today's intentions in the Inbox.",
       schedule: [],
       topPriorities: [],
       generatedAt: new Date().toISOString(),
@@ -21,7 +24,7 @@ export async function handleDaily(body: unknown): Promise<HttpResponse> {
   }
 
   const provider = new YandexGPTProvider();
-  const { system, user } = prompts.daily(items, date, req.focus);
+  const { system, user } = prompts.daily(items, date, req.focus, req.locale);
   const parsed = await provider.completeJSON<{
     summary: string;
     topPriorities: string[];

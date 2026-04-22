@@ -14,13 +14,16 @@ export async function handlePlan(body: unknown): Promise<HttpResponse> {
       generatedAt: new Date().toISOString(),
       horizon,
       nextActions: [],
-      reasoning: 'No items captured yet. Add a few tasks or notes, then try again.',
+      reasoning:
+        req.locale === 'ru'
+          ? 'Пока ничего не записано. Добавь задачи или заметки и попробуй снова.'
+          : 'No items captured yet. Add a few tasks or notes, then try again.',
     };
     return json(200, empty);
   }
 
   const provider = new YandexGPTProvider();
-  const { system, user } = prompts.plan(items, horizon, req.focus);
+  const { system, user } = prompts.plan(items, horizon, req.focus, req.locale);
   const parsed = await provider.completeJSON<{
     nextActions: NextAction[];
     reasoning?: string;
